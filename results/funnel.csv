@@ -1,0 +1,5 @@
+step,name,type,rule,rows_before,rows_after,rows_lost,deaths_remaining,who_was_lost_and_why
+1,Join clinical + expression on GSM,JOIN,Every clinical row must find its expression row,802,802,0,114,Nothing - tables joined correctly by GSM
+2,Remove healthy controls,FILTER,They have no sepsis outcome,802,760,42,114,42 healthy controls - don't need them to build a model predicting death in ICU patients
+3,Remove ICU patients without a 28-day outcome,FILTER,Cannot be used for a prediction of death,760,479,281,114,281 patient with no recorded outcome in 28 days (died or survived) - with no outcome can't use this data for modelling
+4,Check: in_analysis_set = 1 gives the same patients,CHECK,Our filters must equal the package flag,479,479,0,114,Nothing - filtering by hand produced the same result as the packaged in_analysis_set flag
