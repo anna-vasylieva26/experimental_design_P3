@@ -1,0 +1,118 @@
+# 1. Question and objective
+
+*What biological or biomedical question is being asked? Is the purpose
+descriptive, exploratory, hypothesis-testing or predictive?*
+
+**Question:** Does adding a whole-blood leukocyte-derived
+gene-expression profile of patients to clinical variables such as age,
+sex, and diabetes improve the prediction of 28-day mortality or ICU
+admission compared with clinical variables alone?
+
+**Objective:** Predictive modelling and confounder sensitivity analysis
+using a public clinical--omics cohort.
+
+# 2. Hypothesis, prediction and measured outcome 
+
+*State the hypothesis and a prediction that could challenge it. What is
+measured, in what units and at what time?*
+
+**Null hypothesis (H0):** Adding the whole-blood leukocyte-derived
+gene-expression profile to age, sex, and diabetes does not improve the
+model's ability to distinguish patients who die within 28 days from
+those who survive. The AUROC of the clinical-plus-expression model
+equals that of the clinical-only model; therefore, ΔAUROC = 0.
+
+**Alternative hypothesis:** Adding gene expression improves the model's
+ability to distinguish patients who die within 28 days from those who
+survive. The AUROC of the clinical-plus-expression model is higher than
+that of the clinical-only model; therefore, ΔAUROC \> 0.
+
+**Prediction task:** Predict a binary outcome --- death within 28 days
+(yes/no) --- using three groups of predictors:
+
+1.  **Clinical variables:** age, sex, and diabetes.
+2.  **Molecular variables:** gene-expression profiles.
+3.  **Integrated model:** clinical and molecular variables combined.
+
+**Challenge criterion:** Adding molecular features must produce an
+improvement in AUROC over the clinical-only model that exceeds its
+confidence interval.
+
+# 3. Units and sample size 
+
+*What is the biological unit? What receives an independently allocated
+treatment, or is sampled? What is actually measured? Counts at each
+level; scope of inference.*
+
+**Observational unit:** A whole-blood sample from one critically ill
+patient with sepsis, collected within 24 hours of ICU admission. N = 479
+patients with a defined 28-day outcome (114 deaths and 365 survivors),
+selected from the 802 records in GSE65682.
+
+**Unit of inference:** Adults (\>18 years old) with sepsis admitted to
+an ICU, similar to the patients in the MARS consortium cohort
+(GSE65682).
+
+No treatment was assigned by the researchers. This is a secondary-data
+analysis using observations from whole-blood samples of ICU patients,
+together with their recorded diagnoses and outcomes (death or survival).
+
+## Cohort overview
+
+  --------------------------------------------------------------------------
+  **Cohort**        **GSE65682**        **GSE272769**     **GSE185263**
+  ----------------- ------------------- ----------------- ------------------
+  **Role in         Main cohort for     Model validation  Model validation
+  analysis**        modelling                             
+
+  **Description**   Whole-blood         Whole-blood       Whole-blood
+                    gene-expression     gene-expression   RNA-sequencing
+                    profiles from       profiles from 161 data from patients
+                    critically ill ICU  critically ill    with
+                    patients. Blood was patients with     early/pre-sepsis
+                    collected at ICU    sepsis. Samples   or sepsis,
+                    admission and       were collected    collected at four
+                    during the ICU      within 24 hours   emergency
+                    stay. Genome-wide   of ICU admission. departments and
+                    expression was      Affymetrix Human  one ICU. Clinical
+                    measured using      Gene 2.1 ST       information
+                    Affymetrix HG-U219  microarrays were  includes disease
+                    microarrays.        used. Clinical    severity, organ
+                    Clinical            information       dysfunction,
+                    information         includes age,     mortality, and
+                    includes infection, sex, septic       sepsis-related
+                    pneumonia,          shock, neutrophil endotypes.
+                    thrombocytopenia,   count, and 30-day 
+                    and patient         survival.         
+                    characteristics.                      
+
+  **Outcome         Death within 28     Death within 30   In-hospital death
+  definition**      days                days              
+
+  **Rows in package 802 / 479 (114      161 / 161 (60     392 / 345 (52
+  / patients in     deaths)             deaths)           deaths)
+  analysis**                                              
+  --------------------------------------------------------------------------
+
+## Initial dataset and filtering
+
+**Initial dataset:** 802 records in GSE65682.
+
+**Data filtering:**
+
+-   802 records after joining clinical and gene-expression data by GEO
+    sample identifier (GSM).
+-   42 healthy controls excluded.
+-   281 ICU patients without a recorded 28-day outcome excluded.
+-   479 ICU patients with an available 28-day outcome retained for
+    analysis.
+
+**Final analysis cohort:** 479 patients, including 114 deaths and 365
+survivors.
+
+## Quality assessment
+
+The dataset contains 380 Gold, 88 Silver, and 11 Bronze records. Gold
+and Silver records are retained in the primary analysis; Bronze records
+are excluded. Gold-only and all-record analyses are planned as
+sensitivity checks.
