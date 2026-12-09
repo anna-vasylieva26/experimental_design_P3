@@ -61,6 +61,6 @@ ourselves. If the two differ, we explain in the last column.
 
 ## What surprised us
 
-1. [sentence 1]
-2. [sentence 2]
-3. [sentence 3]
+1. The 42 healthy controls were processed only on the later dates (from 13 March), none in the first six dates, so a model could tell healthy from ICU just by processing date.
+2. The most variable gene in GSE65682 is XIST and several Y genes are high in the list too, so part of the top of the 1,500 list measures sex, not sepsis.
+3. Only 568 of our 1,500 GSE65682 genes are in the GSE272769 file and 599 in GSE185263, so the external check can use only these shared genes.
