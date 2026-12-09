@@ -116,3 +116,34 @@ The dataset contains 380 Gold, 88 Silver, and 11 Bronze records. Gold
 and Silver records are retained in the primary analysis; Bronze records
 are excluded. Gold-only and all-record analyses are planned as
 sensitivity checks.
+
+# 6. Controls, comparison and split
+
+*What is compared with what? What are the controls? How is the data split and what stays together?*
+
+**Comparison:** Clinical-only model (age, sex, diabetes) vs clinical + expression model on the same 468 patients (Gold + Silver). Expression-only model and the overall death rate (baseline) are also reported.
+
+**Controls:** No healthy controls in the analysis (42 healthy samples are removed, they were processed only on later dates). The "controls" in our design are the baseline model and the negative controls: shuffled outcome and random numbers as genes (both should give AUROC 0.5, stop if > 0.60), and genes chosen before the split as a contrast that shows the leak.
+
+**Split:** Cross-validation grouped by processing date (14 dates, 7 folds, 10 repeats). A whole date stays in one fold. At most 10 genes are chosen, only inside the training part (109 deaths, 8.4 deaths per kept predictor). Details in docs/analysis_plan.md.
+
+# 9. Reproducibility
+
+*Can someone else get the same numbers from the same files?*
+
+- Data package frozen on 21 Nov 2026, md5 of every file in data/MANIFEST_md5.txt. All 15 files match. Note: on Windows git can change line endings to CRLF and then md5 doesnt match, the md5 is for files with LF endings (as downloaded from GitHub).
+- All counts in the checkpoint table, funnel and quality tiers can be redone by hand with the steps in README.md (How to rerun).
+- Every choice that could change a result has a date in docs/decision_log.md. Quality rule fixed 2026-12-04, analysis plan fixed 2026-12-09, both before any model result.
+- Seeds fixed in advance (2026 for shuffling, bootstrap and folds; 2026-2035 for CV repeats).
+- Steps done by the authors that we cannot undo: RMA normalisation, probe filtering (49,386 to 24,646 probes), ComBat batch correction, choosing the top 1,500 genes (docs/pipeline_table.md).
+- Repository is tagged at hand-in.
+
+# 10. Claims and limits
+
+*What will we be allowed to say at the end, and what not?*
+
+**Claim:** whether blood gene expression at ICU admission adds to age, sex and diabetes in predicting 28-day death in 479 MARS ICU patients (114 deaths; 468 / 109 in primary analysis). "Clear gain" only if the lower end of the 95% CI of the AUROC difference is above 0. "No clear gain" is an acceptable result.
+
+**Not allowed to say:** that genes cause death; that the model works in other hospitals; that results from the 30-day or in-hospital cohorts are the same outcome as ours.
+
+**Main limits:** weak clinical baseline, data already batch-corrected by the authors, date tied to enrolment, no patient ID, no steroid or cell count data. Full list in report section 8.
