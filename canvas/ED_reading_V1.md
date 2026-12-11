@@ -117,6 +117,16 @@ and Silver records are retained in the primary analysis; Bronze records
 are excluded. Gold-only and all-record analyses are planned as
 sensitivity checks.
 
+# 5. Co-variation and allocation
+What travels together (in the data): 
+1) The processing date travels together with enrolment period and the authors’ discovery/validation groups.In GSE65682, sample processing dates are strongly confounded with the original authors’ discovery/validation splits—and by extension, enrolment periods (e.g., 21 Mar is 45/0 discovery/validation, 3 Apr is 37/2, and 22 Jan is 6/28). Furthermore, all 42 healthy controls were processed exclusively on later dates starting 13 March, meaning a model could distinguish controls from ICU patients based solely on processing batch rather than disease biology, they are removed from the analysis.
+2) The death proportion by date runs from 1/17 (27 Mar) to 13/32 (20 Mar), χ² = 12.56, 13 df, p = 0.48. This shows no clear date effect, but with 114 deaths it does not rule one out, and date and enrolment period cannot be separated. 
+3) Sex-linked gene expression. Sex chromosome genes dominate the top variance rankings in GSE65682, reflecting patient sex—a covariate already captured in the clinical model—rather than mortality biology. 
+4) Site travels with care setting and severity. In GSE185263, Toronto is the sole ICU site and exhibits the highest in-hospital mortality (25.0%, 20/80) compared to the combined emergency room sites (12.1%, 32/265), making geographic site, country, and baseline acuity impossible to separate. (Additionally, Vancouver has only 11 patients and 0 deaths, preventing a standalone AUROC calculation if held out). 
+
+Unknown (unmeasured confounders): Several key clinical and technical variables are absent from the datasets, including pre-draw steroid or immunosuppressive therapy, leukocyte differential counts (cell mix), baseline severity scores (the only SOFA score in GSE185263 is recorded 24 hours post-admission and flagged DO NOT USE), hospital of enrolment (in GSE65682), antibiotic timing, and patient-level identifiers to verify whether repeat samples exist. 
+
+Strategy: no randomisation is possible in reused data, so we block at analysis. A whole processing date is always in one cross-validation fold, the 6 sex-chromosome genes are removed before gene selection, a PCA of the genes coloured by date, GSE185263 sites are reported separately.
 # 6. Controls, comparison and split
 
 *What is compared with what? What are the controls? How is the data split and what stays together?*
