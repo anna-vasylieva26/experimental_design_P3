@@ -117,6 +117,16 @@ and Silver records are retained in the primary analysis; Bronze records
 are excluded. Gold-only and all-record analyses are planned as
 sensitivity checks.
 
+# 5. Co-variation and allocation
+What travels together (in the data): 
+1) The processing date travels together with enrolment period and the authors’ discovery/validation groups.In GSE65682, sample processing dates are strongly confounded with the original authors’ discovery/validation splits—and by extension, enrolment periods (e.g., 21 Mar is 45/0 discovery/validation, 3 Apr is 37/2, and 22 Jan is 6/28). Furthermore, all 42 healthy controls were processed exclusively on later dates starting 13 March, meaning a model could distinguish controls from ICU patients based solely on processing batch rather than disease biology, they are removed from the analysis.
+2) The death proportion by date runs from 1/17 (27 Mar) to 13/32 (20 Mar), χ² = 12.56, 13 df, p = 0.48. This shows no clear date effect, but with 114 deaths it does not rule one out, and date and enrolment period cannot be separated. 
+3) Sex-linked gene expression. Sex chromosome genes dominate the top variance rankings in GSE65682, reflecting patient sex—a covariate already captured in the clinical model—rather than mortality biology. 
+4) Site travels with care setting and severity. In GSE185263, Toronto is the sole ICU site and exhibits the highest in-hospital mortality (25.0%, 20/80) compared to the combined emergency room sites (12.1%, 32/265), making geographic site, country, and baseline acuity impossible to separate. (Additionally, Vancouver has only 11 patients and 0 deaths, preventing a standalone AUROC calculation if held out). 
+
+Unknown (unmeasured confounders): Several key clinical and technical variables are absent from the datasets, including pre-draw steroid or immunosuppressive therapy, leukocyte differential counts (cell mix), baseline severity scores (the only SOFA score in GSE185263 is recorded 24 hours post-admission and flagged DO NOT USE), hospital of enrolment (in GSE65682), antibiotic timing, and patient-level identifiers to verify whether repeat samples exist. 
+
+Strategy: no randomisation is possible in reused data, so we block at analysis. A whole processing date is always in one cross-validation fold, the 6 sex-chromosome genes are removed before gene selection, a PCA of the genes coloured by date, GSE185263 sites are reported separately.
 # 6. Controls, comparison and split
 
 *What is compared with what? What are the controls? How is the data split and what stays together?*
@@ -126,6 +136,13 @@ sensitivity checks.
 **Controls:** No healthy controls in the analysis (42 healthy samples are removed, they were processed only on later dates). The "controls" in our design are the baseline model and the negative controls: shuffled outcome and random numbers as genes (both should give AUROC 0.5, stop if > 0.60), and genes chosen before the split as a contrast that shows the leak.
 
 **Split:** Cross-validation grouped by processing date (14 dates, 7 folds, 10 repeats). A whole date stays in one fold. At most 10 genes are chosen, only inside the training part (109 deaths, 8.4 deaths per kept predictor). Details in docs/analysis_plan.md.
+
+# 7. Replication and precision
+Replication: the independent units are patients, so the replicates are patients and the deaths set the effective sample size: 114 in all 479 patients, 109 in the primary set. Repeated samples of one patient would not be independent. The package has no patient ID, so such repeats cannot be checked and we use only the admission sample of each patient. The 10 repeats of cross-validation are not replicates: they re-split the same patients, which lowers the noise from any one split but adds no information. The external cohorts, GSE272769 (161 patients, 60 deaths) and GSE185263 (345 patients, 52 deaths), are a separate level of replication. Their outcomes differ, so they are analysed on their own with reduced models and never pooled.
+
+Sample size. All tiers: 479 patients, 114 deaths. Primary set (Gold + Silver): 468 patients, 109 deaths. Gold only: 380 patients, 85 deaths. Events per variable: the clinical model has 3 predictors, about 36 deaths each; the integrated model keeps 13 predictors (3 clinical, 10 genes), about 8.4 deaths each. The 1,494 candidate genes would give 0.07 deaths each, so genes enter only through selection inside the training fold and ridge shrinkage. 
+
+Precision: cross-validation is grouped by processing date. The 14 dates form 7 folds of 2 dates, repeated 10 times (seeds from 2026–2035). Each patient's out-of-fold predictions are averaged over the repeats and scored by AUROC. The 95 % interval comes from a paired bootstrap of 2,000 resamples (seed 2026), using the same resamples for every model. The bootstrap treats patients as independent although patients on one date are processed together, so the interval may be somewhat too narrow. With 109 deaths, an AUROC of 0.75 has an interval of about 0.69 to 0.81, so a small gain is noise unless the interval of the paired difference excludes 0. 
 
 # 9. Reproducibility
 
