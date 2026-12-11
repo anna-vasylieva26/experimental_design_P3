@@ -137,6 +137,13 @@ Strategy: no randomisation is possible in reused data, so we block at analysis. 
 
 **Split:** Cross-validation grouped by processing date (14 dates, 7 folds, 10 repeats). A whole date stays in one fold. At most 10 genes are chosen, only inside the training part (109 deaths, 8.4 deaths per kept predictor). Details in docs/analysis_plan.md.
 
+# 7. Replication and precision
+Replication: the independent units are patients, so the replicates are patients and the deaths set the effective sample size: 114 in all 479 patients, 109 in the primary set. Repeated samples of one patient would not be independent. The package has no patient ID, so such repeats cannot be checked and we use only the admission sample of each patient. The 10 repeats of cross-validation are not replicates: they re-split the same patients, which lowers the noise from any one split but adds no information. The external cohorts, GSE272769 (161 patients, 60 deaths) and GSE185263 (345 patients, 52 deaths), are a separate level of replication. Their outcomes differ, so they are analysed on their own with reduced models and never pooled.
+
+Sample size. All tiers: 479 patients, 114 deaths. Primary set (Gold + Silver): 468 patients, 109 deaths. Gold only: 380 patients, 85 deaths. Events per variable: the clinical model has 3 predictors, about 36 deaths each; the integrated model keeps 13 predictors (3 clinical, 10 genes), about 8.4 deaths each. The 1,494 candidate genes would give 0.07 deaths each, so genes enter only through selection inside the training fold and ridge shrinkage. 
+
+Precision: cross-validation is grouped by processing date. The 14 dates form 7 folds of 2 dates, repeated 10 times (seeds from 2026–2035). Each patient's out-of-fold predictions are averaged over the repeats and scored by AUROC. The 95 % interval comes from a paired bootstrap of 2,000 resamples (seed 2026), using the same resamples for every model. The bootstrap treats patients as independent although patients on one date are processed together, so the interval may be somewhat too narrow. With 109 deaths, an AUROC of 0.75 has an interval of about 0.69 to 0.81, so a small gain is noise unless the interval of the paired difference excludes 0. 
+
 # 9. Reproducibility
 
 *Can someone else get the same numbers from the same files?*
