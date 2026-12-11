@@ -26,9 +26,9 @@ in-hospital death), are available as a second look. The files are in the
 
 | Name | GitHub username | Main responsibility |
 |---|---|---|
-| Anna Vasylieva | @anna-vasylieva26 | Canvas fields 1, 4, 7 (question, comparison structure, replication & precision); data first look and checkpoint table; pitch |
-| Tetiana Symonenko | @tetianasymonenko | Canvas fields 2, 5, 8 (hypothesis & outcome, confounders, platform); design reading v0 (canvas/ED_reading_v0.md); AI declaration |
-| Rostyslav Sydorenko | @sol0rid | Canvas fields 3, 6, 9, 10 (units, controls & split, reproducibility, claims & limits); repository and README; report assembly |
+| Anna Vasylieva | @anna-vasylieva26 | Canvas fields 5, 7, 8 (co-variation and allocation, replication and precision, measurement and platform); data first look and checkpoint table; pitch |
+| Tetiana Symonenko | @tetianasymonenko | Canvas fields 1, 2, 3, 4 (Question and objective, hypothesis, prediction and measured outcome; units and sample size; comparison structure); design reading v0 (canvas/ED_reading_v0.md); AI declaration |
+| Rostyslav Sydorenko | @sol0rid | Canvas fields 6, 9, 10 (Controls and bias safeguards, reproducibility, claims & limits); repository and README; report assembly |
 
 ## Repository structure
 
