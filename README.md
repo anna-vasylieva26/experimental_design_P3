@@ -71,7 +71,9 @@ It is prediction, not cause, and it does not show that the model works in other 
 
 ## AI declaration
 
-OPEN (Tetiana).
+In this project we used Claude AI agent to assist in scope structuring and organizing step-by-step implementation, clarifying on the reference study and experimental design concepts and building documents templates. 
+Data audit and tables counts check were done manually. Facts about the reference studies were checked against the published papers. We reviewed and edited all drafted text before using it 
+It couldn't open all GEO pages, so data properties, like platform, etc. were derived manually.
 
 ## Hand-in
 
