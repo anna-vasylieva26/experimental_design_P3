@@ -1,132 +1,100 @@
-# 1. Question and objective
+# Experimental design canvas: fields 1–4
 
-*What biological or biomedical question is being asked? Is the purpose
-descriptive, exploratory, hypothesis-testing or predictive?*
+## 1 | Question and objective
 
-**Question:** Does adding a whole-blood leukocyte-derived
-gene-expression profile of patients to clinical variables such as age,
-sex, and diabetes improve the prediction of 28-day mortality or ICU
-admission compared with clinical variables alone?
+*What biological or biomedical question is being asked? Is the purpose descriptive, exploratory, hypothesis-testing or predictive?*
 
-**Objective:** Predictive modelling and confounder sensitivity analysis
-using a public clinical--omics cohort.
+**Question:** Does whole-blood gene expression measured at ICU admission add to age, sex and diabetes in predicting death within 28 days, compared with these three clinical variables alone?
 
-# 2. Hypothesis, prediction and measured outcome 
+**Objective:** predictive – building a prognostic model that ranks which patients will likely die using admission inputs. Model validation and confounder sensitivity analysis.
 
-*State the hypothesis and a prediction that could challenge it. What is
-measured, in what units and at what time?*
+## 2 | Hypothesis, prediction and measured outcome
 
-**Null hypothesis (H0):** Adding the whole-blood leukocyte-derived
-gene-expression profile to age, sex, and diabetes does not improve the
-model's ability to distinguish patients who die within 28 days from
-those who survive. The AUROC of the clinical-plus-expression model
-equals that of the clinical-only model; therefore, ΔAUROC = 0.
+*State the hypothesis and a prediction that could challenge it. What is measured, in what units and at what time?*
 
-**Alternative hypothesis:** Adding gene expression improves the model's
-ability to distinguish patients who die within 28 days from those who
-survive. The AUROC of the clinical-plus-expression model is higher than
-that of the clinical-only model; therefore, ΔAUROC \> 0.
+**Null hypothesis (H0):** adding admission blood expression to age, sex and diabetes does not improve the ranking of patients who die within 28 days: AUROC(clinical + expression) = AUROC(clinical), ΔAUROC = 0.
 
-**Prediction task:** Predict a binary outcome --- death within 28 days
-(yes/no) --- using three groups of predictors:
+**Alternative (H1):** ΔAUROC > 0 on the same patients and the same folds.
 
-1.  **Clinical variables:** age, sex, and diabetes.
-2.  **Molecular variables:** gene-expression profiles.
-3.  **Integrated model:** clinical and molecular variables combined.
+**Prediction task:** binary outcome `death_28d` (1 = died within 28 days of ICU admission, 0 = survived 28 days), predicted by:
 
-**Challenge criterion:** Adding molecular features must produce an
-improvement in AUROC over the clinical-only model that exceeds its
-confidence interval.
+- **Clinical variables:** age, sex, diabetes.
+- **Gene expression:** at most 10 genes chosen inside from 1,494 candidates (the 1,500 top variable genes in the data package minus 6 sex-chromosome genes).
+- **Integrated:** clinical + the same 10 genes.
+- **Baseline:** the overall death rate for everyone.
 
-# 3. Units and sample size 
+**Challenge criterion (fixed 2026-12-09):** adding gene expression improves the model only if the 95 % paired-bootstrap interval of AUROC(clinical + expression) − AUROC(clinical) lies fully above 0.
 
-*What is the biological unit? What receives an independently allocated
-treatment, or is sampled? What is actually measured? Counts at each
-level; scope of inference.*
+**Measured:**
 
-**Observational unit:** A whole-blood sample from one critically ill
-patient with sepsis, collected within 24 hours of ICU admission. N = 479
-patients with a defined 28-day outcome (114 deaths and 365 survivors),
-selected from the 802 records in GSE65682.
+- **outcome** = death within 28 days after ICU admission;
+- **predictors** = log2 microarray intensity and admission clinical record (for age, sex and diabetes diagnosis);
+- **performance measure** = AUROC of out-of-fold predictions.
 
-**Unit of inference:** Adults (\>18 years old) with sepsis admitted to
-an ICU, similar to the patients in the MARS consortium cohort
-(GSE65682).
+## 3 | Units and sample size
 
-No treatment was assigned by the researchers. This is a secondary-data
-analysis using observations from whole-blood samples of ICU patients,
-together with their recorded diagnoses and outcomes (death or survival).
+*What is the biological unit? What receives an independently allocated treatment, or is sampled? What is actually measured? Counts at each level; scope of inference.*
 
-## Cohort overview
+**Observational unit:** one patient’s whole-blood (PAXgene) sample at ICU admission. The package has no patient ID, so “one sample = one patient” is inferred from the paper, not shown in the data. Counts: 802 samples → 479 ICU patients with a 28-day outcome (114 deaths, 365 survivors) → primary set 468 patients (109 deaths). The deaths set the model precision, not the rows or genes.
 
-  --------------------------------------------------------------------------
-  **Cohort**        **GSE65682**        **GSE272769**     **GSE185263**
-  ----------------- ------------------- ----------------- ------------------
-  **Role in         Main cohort for     Model validation  Model validation
-  analysis**        modelling                             
+**Unit of inference:** ICU patients with sepsis like those enrolled in the MARS cohort from GSE65682.
 
-  **Description**   Whole-blood         Whole-blood       Whole-blood
-                    gene-expression     gene-expression   RNA-sequencing
-                    profiles from       profiles from 161 data from patients
-                    critically ill ICU  critically ill    with
-                    patients. Blood was patients with     early/pre-sepsis
-                    collected at ICU    sepsis. Samples   or sepsis,
-                    admission and       were collected    collected at four
-                    during the ICU      within 24 hours   emergency
-                    stay. Genome-wide   of ICU admission. departments and
-                    expression was      Affymetrix Human  one ICU. Clinical
-                    measured using      Gene 2.1 ST       information
-                    Affymetrix HG-U219  microarrays were  includes disease
-                    microarrays.        used. Clinical    severity, organ
-                    Clinical            information       dysfunction,
-                    information         includes age,     mortality, and
-                    includes infection, sex, septic       sepsis-related
-                    pneumonia,          shock, neutrophil endotypes.
-                    thrombocytopenia,   count, and 30-day 
-                    and patient         survival.         
-                    characteristics.                      
+**Assigned:** nothing was assigned by anyone. We use secondary data containing observations from whole-blood samples of ICU patients, along with their recorded diagnoses and outcomes (died/survived), which are already established facts.
 
-  **Outcome         Death within 28     Death within 30   In-hospital death
-  definition**      days                days              
-
-  **Rows in package 802 / 479 (114      161 / 161 (60     392 / 345 (52
-  / patients in     deaths)             deaths)           deaths)
-  analysis**                                              
-  --------------------------------------------------------------------------
-
-## Initial dataset and filtering
+| Cohort | Role in analysis | Description | Outcome definition | Rows in package / analysis patients |
+|---|---|---|---|---|
+| GSE65682 | Main: model development (primary set 468 / 109) | Whole-blood gene-expression profiles from critically ill ICU patients. Blood collected at ICU admission and during ICU stay. Genome-wide expression measured using Affymetrix HG-U219 microarrays. Includes clinical information on infection, pneumonia, thrombocytopenia and patient characteristics. | death within 28 days | 802 / 479 (114 deaths); primary 468 (109) |
+| GSE272769 | External check, reported alone (30-day outcome) | Whole-blood gene-expression profiles from 161 critically ill patients with sepsis. Samples collected within 24 hours of ICU admission. Affymetrix Human Gene 2.1 ST microarrays. Includes clinical information on age, sex, septic shock, neutrophil count and 30-day survival. | death within 30 days | 161 / 161 (60 deaths) |
+| GSE185263 | External check, reported alone (in-hospital outcome; sites separately) | Whole-blood RNA-sequencing data from patients with early/pre-sepsis or sepsis, collected at four emergency departments and one ICU. Includes clinical information on disease severity, organ dysfunction, mortality and sepsis-related endotypes. | death in hospital | 392 / 345 (52 deaths) |
 
 **Initial dataset:** 802 records in GSE65682.
 
 **Data filtering:**
 
--   802 records after joining clinical and gene-expression data by GEO
-    sample identifier (GSM).
--   42 healthy controls excluded.
--   281 ICU patients without a recorded 28-day outcome excluded.
--   479 ICU patients with an available 28-day outcome retained for
-    analysis.
+1. 802 records after joining clinical and gene-expression data by GEO sample identifier (GSM).
+2. 42 healthy controls excluded.
+3. 281 ICU patients without a recorded 28-day outcome excluded.
+4. 479 ICU patients with an available 28-day outcome retained for analysis.
 
-**Final analysis cohort:** 479 patients, including 114 deaths and 365
-survivors.
+**Final analysis cohort:** 479 patients, including 114 deaths and 365 survivors.
 
-## Quality assessment
+**Quality assessment:**
 
-The dataset contains 380 Gold, 88 Silver, and 11 Bronze records. Gold
-and Silver records are retained in the primary analysis; Bronze records
-are excluded. Gold-only and all-record analyses are planned as
-sensitivity checks.
+| Tier | Rule | Patients | Deaths |
+|---|---|---|---|
+| Gold | all clinical data present, `qc_corr_to_median`\* ≥ 0.90 | 380 | 85 |
+| Silver | diabetes not recorded, `qc_corr_to_median` ≥ 0.90 | 88 | 24 |
+| Bronze | `qc_corr_to_median` < 0.90 | 11 | 5 |
 
-# 5. Co-variation and allocation
-What travels together (in the data): 
-1) The processing date travels together with enrolment period and the authors’ discovery/validation groups.In GSE65682, sample processing dates are strongly confounded with the original authors’ discovery/validation splits—and by extension, enrolment periods (e.g., 21 Mar is 45/0 discovery/validation, 3 Apr is 37/2, and 22 Jan is 6/28). Furthermore, all 42 healthy controls were processed exclusively on later dates starting 13 March, meaning a model could distinguish controls from ICU patients based solely on processing batch rather than disease biology, they are removed from the analysis.
-2) The death proportion by date runs from 1/17 (27 Mar) to 13/32 (20 Mar), χ² = 12.56, 13 df, p = 0.48. This shows no clear date effect, but with 114 deaths it does not rule one out, and date and enrolment period cannot be separated. 
-3) Sex-linked gene expression. Sex chromosome genes dominate the top variance rankings in GSE65682, reflecting patient sex—a covariate already captured in the clinical model—rather than mortality biology. 
-4) Site travels with care setting and severity. In GSE185263, Toronto is the sole ICU site and exhibits the highest in-hospital mortality (25.0%, 20/80) compared to the combined emergency room sites (12.1%, 32/265), making geographic site, country, and baseline acuity impossible to separate. (Additionally, Vancouver has only 11 patients and 0 deaths, preventing a standalone AUROC calculation if held out). 
+- **Primary analysis – for model training:** Gold + Silver (468 patients, 109 deaths).
+- **Sensitivity check:** Gold only (380 patients, 85 deaths) and all tiers (479 patients, 114 deaths).
 
-Unknown (unmeasured confounders): Several key clinical and technical variables are absent from the datasets, including pre-draw steroid or immunosuppressive therapy, leukocyte differential counts (cell mix), baseline severity scores (the only SOFA score in GSE185263 is recorded 24 hours post-admission and flagged DO NOT USE), hospital of enrolment (in GSE65682), antibiotic timing, and patient-level identifiers to verify whether repeat samples exist. 
+\* `qc_corr_to_median` – quality score for each patient's expression array (one blood sample). It measures how similar that sample's gene-expression profile is to the typical profile in the dataset.
 
-Strategy: no randomisation is possible in reused data, so we block at analysis. A whole processing date is always in one cross-validation fold, the 6 sex-chromosome genes are removed before gene selection, a PCA of the genes coloured by date, GSE185263 sites are reported separately.
+## 4 | Comparison structure
+
+*What is compared with what? Assigned or observed? Contrasts; repeated, paired or nested structure.*
+
+**What is compared:** models (listed below). All models score the same 468 patients, so every comparison is paired.
+
+**Model comparisons:**
+
+- Baseline (death rate for everyone) vs clinical only: does the clinical model rank at all?
+- Expression only vs clinical only, and integrated vs expression only (secondary).
+- Integrated (clinical + expression) vs clinical only: ΔAUROC with 95 % CI (primary).
+
+**Structure:** observational cohort with found blocks: 14 array processing dates in GSE65682, collection site in GSE185263. One admission sample per patient.
+
+**Design type:** observational with found blocks; paired model comparison.
+
+| Design type | In our study? | Reason (what we saw in the data) |
+|---|---|---|
+| Completely randomised | NO | Nothing was randomly assigned: disease, death and survival were only observed. |
+| Randomised block | PARTLY: found block | GSE65682 has 14 array processing dates (batches), and each date holds both survivors and deaths (1–13 deaths per date); GSE185263 has a collection site. Nobody balanced these, they just exist in the data. |
+| Factorial / crossed | PARTLY: in the analysis | Two predictive models are built (based on clinical variables, and gene-expression) and effects of two models are added. |
+| Nested | PARTLY | In GSE65682 each patient's sample was processed on exactly one of 14 dates (patients nested in dates), and the two hospitals are not recorded; in GSE185263 patients are nested in collection sites. |
+| Repeated measures / matched pairs | PARTLY: in the analysis | In the analysis every patient is scored by all three models, so results are paired per patient. |
+
 # 6. Controls, comparison and split
 
 *What is compared with what? What are the controls? How is the data split and what stays together?*
