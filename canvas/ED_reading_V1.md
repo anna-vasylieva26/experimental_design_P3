@@ -144,6 +144,16 @@ Sample size. All tiers: 479 patients, 114 deaths. Primary set (Gold + Silver): 4
 
 Precision: cross-validation is grouped by processing date. The 14 dates form 7 folds of 2 dates, repeated 10 times (seeds from 2026–2035). Each patient's out-of-fold predictions are averaged over the repeats and scored by AUROC. The 95 % interval comes from a paired bootstrap of 2,000 resamples (seed 2026), using the same resamples for every model. The bootstrap treats patients as independent although patients on one date are processed together, so the interval may be somewhat too narrow. With 109 deaths, an AUROC of 0.75 has an interval of about 0.69 to 0.81, so a small gain is noise unless the interval of the paired difference excludes 0. 
 
+# 8. Measurement and platform
+
+Outcome: Death within 28 days comes from the clinical record. The platforms measure only the predictor, blood gene expression. 
+
+Platforms. Main cohort GSE65682: Affymetrix HG-U219 microarray (GPL13667), 24,646 probes after the authors' variance filter, log2 RMA intensity, ComBat-corrected before deposit. The package keeps the 1,500 highest-variance genes. External checks: GSE272769 on Affymetrix HuGene 2.1 ST (GPL17692), and GSE185263 on Illumina HiSeq 2500 RNA-seq (GPL16791, log2 CPM). 
+
+Limits: A microarray sees only genes that have a probe, and its signal saturates at the high end. 751 probes read more than one gene (62 of our 1,500 gene columns), so these columns carry only the first gene's name. Whole blood is a mixture of cells, so a gene signal can reflect cell mix. The authors' normalisation and ComBat correction cannot be undone. Platforms are never mixed in one model, and only 568 (GSE272769) and 599 (GSE185263) genes are shared with the main cohort. 
+
+Quality tagging (rule 1, fixed 2026-12-04): Bronze = outcome, age or sex missing, or qc_corr_to_median < 0.90; Silver = diabetes missing only; Gold = the rest. The v0 rule (completeness < 80 % = Bronze) was rejected because it would drop all 89 patients without a diabetes record. RNA-seq (external only): < 2 million counted reads flagged (4 samples). Since this is a public data, we are not going to have generation cost.
+
 # 9. Reproducibility
 
 *Can someone else get the same numbers from the same files?*
